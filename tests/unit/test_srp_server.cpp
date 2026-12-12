@@ -1650,16 +1650,24 @@ void TestSrpClientSingleServiceMode(void)
 
 void HandleRawClientUdpReceive(void *, otMessage *, const otMessageInfo *) {}
 
-void SendRawSrpUpdate(Ip6::Udp::Socket                   &aSocket,
-                      uint16_t                            aServerPort,
-                      const Crypto::Ecdsa::P256::KeyPair &aKeyPair,
-                      const char                         *aPtrServiceName,
-                      const char                         *aInstanceName,
-                      const char                         *aSubPtrServiceName         = nullptr,
-                      const char                         *aSubPtrRdataName           = nullptr,
-                      const char                         *aSubPtrFirstLabel          = nullptr,
-                      const char                         *aInstanceSecondLabel       = nullptr,
-                      bool                                aDuplicateServiceDeleteAll = false)
+#if OPENTHREAD_CONFIG_PLATFORM_KEY_REFERENCES_ENABLE
+typedef Crypto::Ecdsa::P256::KeyPairAsRef RawClientKeyPair;
+
+static constexpr Crypto::Storage::KeyRef kRawClientKeyRef = 0x1234;
+#else
+typedef Crypto::Ecdsa::P256::KeyPair RawClientKeyPair;
+#endif
+
+void SendRawSrpUpdate(Ip6::Udp::Socket       &aSocket,
+                      uint16_t                aServerPort,
+                      const RawClientKeyPair &aKeyPair,
+                      const char             *aPtrServiceName,
+                      const char             *aInstanceName,
+                      const char             *aSubPtrServiceName         = nullptr,
+                      const char             *aSubPtrRdataName           = nullptr,
+                      const char             *aSubPtrFirstLabel          = nullptr,
+                      const char             *aInstanceSecondLabel       = nullptr,
+                      bool                    aDuplicateServiceDeleteAll = false)
 {
     static constexpr uint32_t kTtl            = 300;
     static constexpr uint16_t kUdpPayloadSize = 1280;
@@ -1879,8 +1887,12 @@ void TestSrpServerServiceNameValidation(void)
     serverPort = srpServer->GetPort();
 
     {
-        Ip6::Udp::Socket             clientSocket(*sInstance, HandleRawClientUdpReceive, nullptr);
-        Crypto::Ecdsa::P256::KeyPair keyPair;
+        Ip6::Udp::Socket clientSocket(*sInstance, HandleRawClientUdpReceive, nullptr);
+#if OPENTHREAD_CONFIG_PLATFORM_KEY_REFERENCES_ENABLE
+        RawClientKeyPair keyPair(kRawClientKeyRef);
+#else
+        RawClientKeyPair keyPair;
+#endif
 
         SuccessOrQuit(clientSocket.Open(Ip6::kNetifThreadInternal));
         SuccessOrQuit(clientSocket.Bind());
@@ -2004,6 +2016,10 @@ void TestSrpServerServiceNameValidation(void)
         VerifyOrQuit(srpServer->GetResponseCounters()->mRefused == 13);
         VerifyOrQuit(srpServer->GetNextHost(nullptr) != nullptr);
 
+#if OPENTHREAD_CONFIG_PLATFORM_KEY_REFERENCES_ENABLE
+        Crypto::Storage::DestroyKey(kRawClientKeyRef);
+#endif
+
         SuccessOrQuit(clientSocket.Close());
     }
 
@@ -2044,8 +2060,12 @@ void TestSrpServerDuplicateServiceDeleteAll(void)
     serverPort = srpServer->GetPort();
 
     {
-        Ip6::Udp::Socket             clientSocket(*sInstance, HandleRawClientUdpReceive, nullptr);
-        Crypto::Ecdsa::P256::KeyPair keyPair;
+        Ip6::Udp::Socket clientSocket(*sInstance, HandleRawClientUdpReceive, nullptr);
+#if OPENTHREAD_CONFIG_PLATFORM_KEY_REFERENCES_ENABLE
+        RawClientKeyPair keyPair(kRawClientKeyRef);
+#else
+        RawClientKeyPair keyPair;
+#endif
 
         SuccessOrQuit(clientSocket.Open(Ip6::kNetifThreadInternal));
         SuccessOrQuit(clientSocket.Bind());
@@ -2073,6 +2093,10 @@ void TestSrpServerDuplicateServiceDeleteAll(void)
         VerifyOrQuit(srpServer->GetResponseCounters()->mRefused == 1);
         VerifyOrQuit(srpServer->GetResponseCounters()->mServerFailure == 0);
         VerifyOrQuit(srpServer->GetNextHost(nullptr) != nullptr);
+
+#if OPENTHREAD_CONFIG_PLATFORM_KEY_REFERENCES_ENABLE
+        Crypto::Storage::DestroyKey(kRawClientKeyRef);
+#endif
 
         SuccessOrQuit(clientSocket.Close());
     }
