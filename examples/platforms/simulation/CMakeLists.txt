@@ -106,6 +106,7 @@ endif()
 target_link_libraries(openthread-simulation PRIVATE
     openthread-platform
     ${OT_MBEDTLS}
+    $<TARGET_NAME_IF_EXISTS:openthread-native-its-file>
     ot-simulation-config
     ot-config
 )

@@ -60,3 +60,5 @@ target_include_directories(openthread-platform-utils PRIVATE
 
 # Provide a static library implementation of platform-utils for non-cmake platforms
 add_library(openthread-platform-utils-static $<TARGET_OBJECTS:openthread-platform-utils>)
+
+add_subdirectory(psa_its)

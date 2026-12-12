@@ -77,6 +77,7 @@ if(OT_FTD)
         PRIVATE
             ot-config
             ${OT_MBEDTLS}
+            $<TARGET_NAME_IF_EXISTS:openthread-native-its-ram>
     )
 endif()
 
@@ -105,6 +106,7 @@ if(OT_RCP)
         PRIVATE
             ot-config
             ${OT_MBEDTLS}
+            $<TARGET_NAME_IF_EXISTS:openthread-native-its-ram>
     )
 endif()
 
