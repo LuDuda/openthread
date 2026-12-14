@@ -42,6 +42,9 @@
 // Cryptographic configuration
 // ==============================================================================
 
+// With Mbed TLS 4.x, the crypto options are set in `psa-crypto-config.h` (TF-PSA-Crypto config) instead.
+#if (MBEDTLS_VERSION_NUMBER < 0x04000000)
+
 #if (MBEDTLS_VERSION_NUMBER >= 0x03050000)
 #define MBEDTLS_AES_ONLY_128_BIT_KEY_LENGTH
 #endif
@@ -101,6 +104,8 @@
 
 #endif
 
+#endif // (MBEDTLS_VERSION_NUMBER < 0x04000000)
+
 // ==============================================================================
 // SSL configuration
 // ==============================================================================
@@ -108,7 +113,9 @@
 #define MBEDTLS_SSL_CLI_C
 #define MBEDTLS_SSL_DTLS_ANTI_REPLAY
 #define MBEDTLS_SSL_DTLS_HELLO_VERIFY
+#if (MBEDTLS_VERSION_NUMBER < 0x04000000)
 #define MBEDTLS_SSL_EXPORT_KEYS
+#endif
 #define MBEDTLS_SSL_MAX_FRAGMENT_LENGTH
 #define MBEDTLS_SSL_PROTO_TLS1_2
 #define MBEDTLS_SSL_PROTO_DTLS
@@ -149,6 +156,7 @@
 // x509 & PK configuration
 // ==============================================================================
 
+#if (MBEDTLS_VERSION_NUMBER < 0x04000000)
 #define MBEDTLS_OID_C
 #define MBEDTLS_PK_C
 #define MBEDTLS_PK_PARSE_C
@@ -157,15 +165,18 @@
 #define MBEDTLS_BASE64_C
 #define MBEDTLS_PEM_PARSE_C
 #endif
+#endif // (MBEDTLS_VERSION_NUMBER < 0x04000000)
 
 #if OPENTHREAD_CONFIG_COAP_SECURE_API_ENABLE || OPENTHREAD_CONFIG_TLS_ENABLE
 #define MBEDTLS_X509_USE_C
 #define MBEDTLS_X509_CRT_PARSE_C
 #endif
 
-#if OPENTHREAD_CONFIG_ECDSA_ENABLE
+#if OPENTHREAD_CONFIG_ECDSA_ENABLE && (MBEDTLS_VERSION_NUMBER < 0x04000000)
 #define MBEDTLS_PK_WRITE_C
 #endif
+
+#if (MBEDTLS_VERSION_NUMBER < 0x04000000)
 
 // ==============================================================================
 // MPI configuration
@@ -203,6 +214,8 @@
 #define MBEDTLS_PLATFORM_MEMORY
 #define MBEDTLS_PLATFORM_NO_STD_FUNCTIONS
 #define MBEDTLS_ENTROPY_MAX_SOURCES 1
+
+#endif // (MBEDTLS_VERSION_NUMBER < 0x04000000)
 
 #if defined(MBEDTLS_USER_CONFIG_FILE)
 #include MBEDTLS_USER_CONFIG_FILE

@@ -75,4 +75,60 @@
 #define PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE 1
 #define PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT   1
 
+#if defined(TF_PSA_CRYPTO_VERSION_NUMBER)
+
+// TF-PSA-Crypto (Mbed TLS 4.x) reads all crypto options from this file. With Mbed TLS 2.x and 3.x, they are set
+// in `mbedtls-config.h` instead, so keep both in sync.
+
+#include <stdio.h>
+#include <stdlib.h>
+
+#include <openthread/platform/crypto.h>
+
+#define MBEDTLS_PSA_CRYPTO_C
+#define MBEDTLS_PSA_CRYPTO_STORAGE_C
+#define MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG
+
+#define MBEDTLS_AES_ONLY_128_BIT_KEY_LENGTH
+#define MBEDTLS_AES_ROM_TABLES
+#define MBEDTLS_DEPRECATED_REMOVED
+#define MBEDTLS_DEPRECATED_WARNING
+#define MBEDTLS_ECP_NIST_OPTIM
+#define MBEDTLS_HAVE_ASM
+#define MBEDTLS_SHA256_SMALLER
+
+#define MBEDTLS_ASN1_PARSE_C
+#define MBEDTLS_ASN1_WRITE_C
+#define MBEDTLS_PK_C
+#define MBEDTLS_PK_PARSE_C
+
+#if OPENTHREAD_CONFIG_COAP_SECURE_API_ENABLE || OPENTHREAD_CONFIG_TLS_ENABLE || OPENTHREAD_CONFIG_ECDSA_ENABLE
+#define MBEDTLS_BASE64_C
+#define MBEDTLS_PEM_PARSE_C
+#endif
+
+#if OPENTHREAD_CONFIG_ECDSA_ENABLE
+#define MBEDTLS_PK_WRITE_C
+#endif
+
+#define MBEDTLS_MPI_WINDOW_SIZE            1
+#define MBEDTLS_MPI_MAX_SIZE              32
+#define MBEDTLS_ECP_WINDOW_SIZE            2
+#define MBEDTLS_ECP_FIXED_POINT_OPTIM      0
+
+#define MBEDTLS_PLATFORM_SNPRINTF_MACRO snprintf
+
+#if OPENTHREAD_CONFIG_HEAP_EXTERNAL_ENABLE
+#define MBEDTLS_PLATFORM_STD_CALLOC     otPlatCryptoCAlloc
+#define MBEDTLS_PLATFORM_STD_FREE       otPlatCryptoFree
+#else
+#define MBEDTLS_MEMORY_BUFFER_ALLOC_C
+#endif
+
+#define MBEDTLS_PLATFORM_C
+#define MBEDTLS_PLATFORM_MEMORY
+#define MBEDTLS_PLATFORM_NO_STD_FUNCTIONS
+
+#endif // defined(TF_PSA_CRYPTO_VERSION_NUMBER)
+
 #endif /* PSA_CRYPTO_CONFIG_H */
