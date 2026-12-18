@@ -208,6 +208,10 @@ build_posix()
         options+=("${ot_extra_options[@]}")
     fi
 
+    if [[ ${ot_posix_extra_options[*]+x} ]]; then
+        options+=("${ot_posix_extra_options[@]}")
+    fi
+
     OT_CMAKE_BUILD_DIR="${OT_BUILDDIR}/openthread-posix-${version}" "${OT_SRCDIR}"/script/cmake-build posix "${options[@]}"
 
     if [[ ${version} != "1.1" && ${INTER_OP_BBR} == 1 ]]; then
@@ -580,6 +584,8 @@ ENVIRONMENTS:
                     'rcp' or 'rcp-cli' for CLI on POSIX platform.
                     The default is 'cli'.
     OT_NATIVE_IP    1 to enable platform UDP and netif on POSIX platform. The default is 0.
+    OT_POSIX_OPTIONS
+                    Extra CMake options only for the POSIX platform build, e.g. '-DOT_CRYPTO_LIB=PSA'.
     OT_BUILDDIR     The output directory for cmake build. By default the directory is './build'. For example,
                     'OT_BUILDDIR=\${PWD}/my_awesome_build ./script/test clean build'.
     VERBOSE         1 to build or test verbosely. The default is 0.
@@ -783,6 +789,12 @@ envsetup()
         read -r -a ot_extra_options <<<"${OT_OPTIONS}"
     else
         ot_extra_options=()
+    fi
+
+    if [[ ${OT_POSIX_OPTIONS+x} ]]; then
+        read -r -a ot_posix_extra_options <<<"${OT_POSIX_OPTIONS}"
+    else
+        ot_posix_extra_options=()
     fi
 }
 
