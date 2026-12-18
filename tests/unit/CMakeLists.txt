@@ -125,6 +125,9 @@ set(COMMON_LIBS
     ot-config
     openthread-ftd
     openthread-url
+    # `ot-test-platform-ftd` provides `mbedtls_psa_external_get_random()`, so it must come after `mbedcrypto`.
+    ${OT_MBEDTLS}
+    ot-test-platform-ftd
 )
 
 set(COMMON_LIBS_RCP

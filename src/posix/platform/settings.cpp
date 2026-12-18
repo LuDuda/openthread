@@ -51,6 +51,10 @@
 #include <openthread/platform/secure_settings.h>
 #endif
 
+#if OPENTHREAD_PSA_CRYPTO_NATIVE_ITS_FILE
+#include "psa_its_file.h"
+#endif
+
 #include "common/code_utils.hpp"
 #include "common/encoding.hpp"
 #include "posix/platform/settings.hpp"
@@ -80,14 +84,13 @@ exit:
 }
 #endif
 
-static otError settingsFileInit(otInstance *aInstance)
+static void getFileBaseName(otInstance *aInstance, char (&aFileBaseName)[ot::Posix::SettingsFile::kMaxFileBaseNameSize])
 {
-    char        fileBaseName[ot::Posix::SettingsFile::kMaxFileBaseNameSize];
     const char *settingsFile = ot::Posix::SettingsFile::GetSettingsFileName();
 
     if (settingsFile != nullptr)
     {
-        snprintf(fileBaseName, sizeof(fileBaseName), "%s", settingsFile);
+        snprintf(aFileBaseName, sizeof(aFileBaseName), "%s", settingsFile);
     }
     else
     {
@@ -97,13 +100,34 @@ static otError settingsFileInit(otInstance *aInstance)
         otPlatRadioGetIeeeEui64(aInstance, reinterpret_cast<uint8_t *>(&nodeId));
         nodeId = ot::BigEndian::HostSwap64(nodeId);
 
-        snprintf(fileBaseName, sizeof(fileBaseName), "%s_%" PRIx64, offset == nullptr ? "0" : offset, nodeId);
+        snprintf(aFileBaseName, sizeof(aFileBaseName), "%s_%" PRIx64, offset == nullptr ? "0" : offset, nodeId);
     }
 
-    VerifyOrDie(strlen(fileBaseName) < ot::Posix::SettingsFile::kMaxFileBaseNameSize, OT_EXIT_FAILURE);
+    VerifyOrDie(strlen(aFileBaseName) < ot::Posix::SettingsFile::kMaxFileBaseNameSize, OT_EXIT_FAILURE);
+}
+
+static otError settingsFileInit(otInstance *aInstance)
+{
+    char fileBaseName[ot::Posix::SettingsFile::kMaxFileBaseNameSize];
+
+    getFileBaseName(aInstance, fileBaseName);
 
     return sSettingsFile.Init(fileBaseName);
 }
+
+#if OPENTHREAD_PSA_CRYPTO_NATIVE_ITS_FILE
+void platformPsaItsInit(void)
+{
+    char fileBaseName[ot::Posix::SettingsFile::kMaxFileBaseNameSize];
+    char fileNamePrefix[ot::Posix::SettingsFile::kMaxFileBaseNameSize + 1];
+
+    // Called before the OpenThread instance is created. The POSIX radio does not need the instance for the EUI-64.
+    getFileBaseName(nullptr, fileBaseName);
+    snprintf(fileNamePrefix, sizeof(fileNamePrefix), "%s_", fileBaseName);
+
+    VerifyOrDie(otPsaItsFileInit(ot::Posix::SettingsFile::GetSettingsPath(), fileNamePrefix), OT_EXIT_FAILURE);
+}
+#endif
 
 void otPlatSettingsInit(otInstance *aInstance, const uint16_t *aSensitiveKeys, uint16_t aSensitiveKeysLength)
 {

@@ -181,6 +181,15 @@ void platformRandomInit(void);
 void platformSettingsInit(const char *aDataPath, const char *aSettingsFileName);
 
 /**
+ * Initializes the PSA ITS (Internal Trusted Storage) used for persistent keys, if the file based ITS is used.
+ *
+ * The ITS files are stored next to the settings file and use the same file base name.
+ *
+ * @note This function is called after the radio is initialized and before OpenThread instance is created.
+ */
+void platformPsaItsInit(void);
+
+/**
  * Initializes the logging service used by OpenThread.
  *
  * @param[in] aName   A name string which will be prefixed to each log line.

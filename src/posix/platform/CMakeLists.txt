@@ -189,6 +189,11 @@ target_link_libraries(openthread-posix
         $<$<STREQUAL:${CMAKE_SYSTEM_NAME},Linux>:rt>
 )
 
+if(TARGET openthread-native-its-file)
+    # `mbedcrypto` calls the `psa_its_*` functions, so the ITS must be linked after it.
+    target_link_libraries(openthread-posix PRIVATE ${OT_MBEDTLS} openthread-native-its-file)
+endif()
+
 target_compile_definitions(openthread-posix
     PUBLIC
         ${OT_PUBLIC_DEFINES}

@@ -41,6 +41,9 @@ add_library(openthread-native-its-ram STATIC EXCLUDE_FROM_ALL
 target_compile_definitions(openthread-native-its-file PUBLIC OPENTHREAD_PSA_CRYPTO_NATIVE_ITS_FILE=1)
 target_compile_definitions(openthread-native-its-ram PUBLIC OPENTHREAD_PSA_CRYPTO_NATIVE_ITS_RAM=1)
 
+# `its_file.c` uses POSIX.1-2008 `open()` flags (e.g. `O_CLOEXEC`).
+target_compile_definitions(openthread-native-its-file PRIVATE _DEFAULT_SOURCE=1)
+
 foreach(target openthread-native-its-file openthread-native-its-ram)
     target_compile_definitions(${target} PRIVATE
         $<TARGET_PROPERTY:ot-config,INTERFACE_COMPILE_DEFINITIONS>

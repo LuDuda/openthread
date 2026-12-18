@@ -152,6 +152,11 @@ void platformInitRcpMode(otPlatformConfig *aPlatformConfig)
 {
     platformRadioInit(get802154RadioUrl(aPlatformConfig->mCoprocessorUrls));
 
+#if OPENTHREAD_PSA_CRYPTO_NATIVE_ITS_FILE
+    // Also needed in dry-run mode, since the instance created in this mode stores keys too.
+    platformPsaItsInit();
+#endif
+
     // For Dry-Run option, only init the co-processor.
     VerifyOrExit(!aPlatformConfig->mDryRun);
 

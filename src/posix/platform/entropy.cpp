@@ -40,7 +40,12 @@
 #include <openthread/error.h>
 #include <openthread/platform/entropy.h>
 
+#if OPENTHREAD_CONFIG_CRYPTO_LIB == OPENTHREAD_CONFIG_CRYPTO_LIB_PSA
+#include <psa/crypto.h>
+#endif
+
 #include "common/code_utils.hpp"
+#include "common/num_utils.hpp"
 
 void platformRandomInit(void)
 {
@@ -70,3 +75,39 @@ exit:
     }
     return error;
 }
+
+#if (OPENTHREAD_CONFIG_CRYPTO_LIB == OPENTHREAD_CONFIG_CRYPTO_LIB_PSA) && defined(MBEDTLS_PSA_CRYPTO_EXTERNAL_RNG)
+extern "C" psa_status_t mbedtls_psa_external_get_random(mbedtls_psa_external_random_context_t *aContext,
+                                                        uint8_t                               *aOutput,
+                                                        size_t                                 aOutputSize,
+                                                        size_t                                *aOutputLength)
+{
+    // Mbed TLS 3.x has no PSA API to configure a dedicated entropy source, so the external RNG
+    // hook is used instead. `otPlatEntropyGet()` reads from `/dev/urandom`.
+
+    psa_status_t status = PSA_SUCCESS;
+    size_t       offset = 0;
+
+    OT_UNUSED_VARIABLE(aContext);
+
+    while (offset < aOutputSize)
+    {
+        uint16_t chunk = static_cast<uint16_t>(ot::Min<size_t>(aOutputSize - offset, UINT16_MAX));
+
+        if ((aOutput == nullptr) || (otPlatEntropyGet(aOutput + offset, chunk) != OT_ERROR_NONE))
+        {
+            status = PSA_ERROR_INSUFFICIENT_ENTROPY;
+            break;
+        }
+
+        offset += chunk;
+    }
+
+    if (status == PSA_SUCCESS)
+    {
+        *aOutputLength = aOutputSize;
+    }
+
+    return status;
+}
+#endif
